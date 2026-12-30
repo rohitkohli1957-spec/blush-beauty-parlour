@@ -11,3 +11,6 @@ Standalone sandbox store, separate from the Flutter beauty parlour and CLIP POC.
 The existing search, cart and order tools now reference a self-contained HTML UI resource at `ui://demo-commerce/shop-v2.html`. It renders responsive product cards, recommended matches, search and budget filter, Add to Cart, quantity controls and two-step simulated checkout. All updates use standard MCP Apps host bridge (`ui/initialize`, `tools/call`, `ui/update-model-context`); legacy ChatGPT host API works as a compatibility fallback. Website, data model and MCP plugin identities are unchanged. Product visuals are illustrations, and recommendations use the current filter rather than tracking user behavior. On unrecognized clients text tools still work.
 
 Example ChatGPT prompt: `@Demo Commerce show recommended products under ₹1000 in the interactive shopping widget`. The search tool provides structured data and links to the same public storefront. Order confirmation always requires an explicit second action and does not collect payment or fulfil anything.
+
+### Widget compatibility update
+The search tool opens the widget; in-widget filtering calls `search_catalog_data` (no widget resource), avoiding recursive widget mounting. The v3 resource declares the storefront domain, inline display mode, and both current and legacy CSP metadata. Legacy v2 URI remains readable.
