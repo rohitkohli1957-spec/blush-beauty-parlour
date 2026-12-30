@@ -17,3 +17,6 @@ The search tool opens the widget; in-widget filtering calls `search_catalog_data
 
 ### In-chat UI diagnostic
 `test_widget_rendering` opens standalone static HTML with a native details toggle, no scripts. `open_compatible_shop` opens the legacy ChatGPT Apps SKU widget MIME format. Both are optional diagnostics; the production standard search widget remains unchanged.
+
+### Backend resource inspection
+`inspect_widget_resource` invokes the deployed JSON-RPC resource-read handler locally inside the Worker and returns its response status, MIME type, byte size, SHA-256, metadata and (for static test) HTML. No cart/order state is changed.
