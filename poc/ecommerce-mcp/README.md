@@ -23,3 +23,7 @@ The search tool opens the widget; in-widget filtering calls `search_catalog_data
 
 ### External assets / strict CSP variant
 Widget v6 references versioned static JS and CSS served at `/assets/commerce-shop-v6.js` and `/assets/commerce-shop-v6.css`. Its HTML contains no inline script, style block or style attribute. Resource CSP allowlists only the storefront origin. Public static assets may be loaded cross-origin; API and MCP authentication remain unchanged.
+
+
+### v7 SDK compatibility alignment
+Compared the OpenAI MCP App Basics example and the MCP Apps SDK registerAppTool/registerAppResource helpers. The shop advertises both ui.resourceUri and ui/resourceUri, plus the OpenAI compatibility alias. The static diagnostic uses exactly the SDK-style metadata pair, without a custom sandbox domain or external resources. Shop assets retain a narrowly scoped CSP allowlist; old URIs remain readable. This verifies protocol alignment, not actual ChatGPT host rendering.
