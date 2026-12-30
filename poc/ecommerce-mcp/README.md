@@ -27,3 +27,6 @@ Widget v6 references versioned static JS and CSS served at `/assets/commerce-sho
 
 ### v7 SDK compatibility alignment
 Compared the OpenAI MCP App Basics example and the MCP Apps SDK registerAppTool/registerAppResource helpers. The shop advertises both ui.resourceUri and ui/resourceUri, plus the OpenAI compatibility alias. The static diagnostic uses exactly the SDK-style metadata pair, without a custom sandbox domain or external resources. Shop assets retain a narrowly scoped CSP allowlist; old URIs remain readable. This verifies protocol alignment, not actual ChatGPT host rendering.
+
+### v8 CSP handler diagnostic
+Every one of the eleven widget click/submit handlers now uses addEventListener instead of event-property assignment. The new HTML resource and JS URL are versioned, with no inline script or HTML event handler. CSP scope and authentication are unchanged. This experiment does not establish the ChatGPT host root cause.
