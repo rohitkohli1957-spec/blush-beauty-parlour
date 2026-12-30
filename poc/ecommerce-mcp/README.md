@@ -5,3 +5,9 @@ Standalone sandbox store, separate from the Flutter beauty parlour and CLIP POC.
 ## Test
 
 `npm test` (Node 24, built-in SQLite adapter simulates D1 test database). `npm run build` after setting the Site hosting manifest. GitHub Actions runs tests on this folder only. The live deployment uses ChatGPT Sites managed Cloudflare + D1; public directory submission is not included. ChatGPT plugin can be found under Plugins > Personal > Created by you after publishing.
+
+## Interactive MCP App (v2)
+
+The existing search, cart and order tools now reference a self-contained HTML UI resource at `ui://demo-commerce/shop-v2.html`. It renders responsive product cards, recommended matches, search and budget filter, Add to Cart, quantity controls and two-step simulated checkout. All updates use standard MCP Apps host bridge (`ui/initialize`, `tools/call`, `ui/update-model-context`); legacy ChatGPT host API works as a compatibility fallback. Website, data model and MCP plugin identities are unchanged. Product visuals are illustrations, and recommendations use the current filter rather than tracking user behavior. On unrecognized clients text tools still work.
+
+Example ChatGPT prompt: `@Demo Commerce show recommended products under ₹1000 in the interactive shopping widget`. The search tool provides structured data and links to the same public storefront. Order confirmation always requires an explicit second action and does not collect payment or fulfil anything.
