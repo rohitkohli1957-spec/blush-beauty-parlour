@@ -20,3 +20,6 @@ The search tool opens the widget; in-widget filtering calls `search_catalog_data
 
 ### Backend resource inspection
 `inspect_widget_resource` invokes the deployed JSON-RPC resource-read handler locally inside the Worker and returns its response status, MIME type, byte size, SHA-256, metadata and (for static test) HTML. No cart/order state is changed.
+
+### External assets / strict CSP variant
+Widget v6 references versioned static JS and CSS served at `/assets/commerce-shop-v6.js` and `/assets/commerce-shop-v6.css`. Its HTML contains no inline script, style block or style attribute. Resource CSP allowlists only the storefront origin. Public static assets may be loaded cross-origin; API and MCP authentication remain unchanged.
