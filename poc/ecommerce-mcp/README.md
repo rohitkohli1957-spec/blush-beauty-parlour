@@ -14,3 +14,6 @@ Example ChatGPT prompt: `@Demo Commerce show recommended products under ₹1000 
 
 ### Widget compatibility update
 The search tool opens the widget; in-widget filtering calls `search_catalog_data` (no widget resource), avoiding recursive widget mounting. The v3 resource declares the storefront domain, inline display mode, and both current and legacy CSP metadata. Legacy v2 URI remains readable.
+
+### In-chat UI diagnostic
+`test_widget_rendering` opens standalone static HTML with a native details toggle, no scripts. `open_compatible_shop` opens the legacy ChatGPT Apps SKU widget MIME format. Both are optional diagnostics; the production standard search widget remains unchanged.
