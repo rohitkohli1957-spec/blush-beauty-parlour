@@ -1,0 +1,7 @@
+# Demo Commerce MCP POC
+
+Standalone sandbox store, separate from the Flutter beauty parlour and CLIP POC. All products, prices and orders fictional; no payment or shipping. Website and MCP server share D1. Browser cart IDs and order IDs are UUIDs; keep them private unless sharing a demo. MCP supports 8 tools: search/get product, create/get cart, add/set item, place_demo_order, get_order. The latter checkout requires explicit `confirmed:true` and is idempotent. Prices are computed server-side in integer paise. No real customer details collected.
+
+## Test
+
+`npm test` (Node 24, built-in SQLite adapter simulates D1 test database). `npm run build` after setting the Site hosting manifest. GitHub Actions runs tests on this folder only. The live deployment uses ChatGPT Sites managed Cloudflare + D1; public directory submission is not included. ChatGPT plugin can be found under Plugins > Personal > Created by you after publishing.

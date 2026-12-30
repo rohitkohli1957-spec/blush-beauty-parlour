@@ -1,0 +1,9 @@
+{
+  "name": "demo-commerce-mcp",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test.mjs",
+    "build": "bash scripts/build.sh"
+  }
+}
