@@ -119,17 +119,17 @@ const WIDGET_HTML=EXTERNAL_WIDGET_HTML
  .replace(/<link rel="stylesheet"[^>]*>/,()=>'<style>'+escapeClosing(SHOP_CSS,'style')+'</style>')
  .replace(/<script defer src="[^"]+"><\/script>/,()=>'<script type="module">'+escapeClosing(SHOP_SDK_JS,'script')+'</script>');
 const SDK_HTML='<!doctype html><html lang="en"><meta charset="utf-8"><title>Demo Commerce official SDK test</title><body><h2>Demo Commerce SDK test</h2><p id="status">Connecting to host...</p><p id="result">Waiting for tool result.</p><button id="check" disabled>Read demo catalog</button><script type="module">'+escapeClosing(SDK_JS,'script')+'</script></body></html>';
-const WIDGET_DOMAIN='https://demo-commerce-mcp.majesticcart2048.chatgpt.site';
-// Declare the app's domain; the host derives its sandbox origin separately.
-// External JS/CSS are still restricted to this storefront's origin.
-const WIDGET_META = {ui:{prefersBorder:true,domain:WIDGET_DOMAIN,csp:{connectDomains:[],resourceDomains:[WIDGET_DOMAIN]}},'openai/widgetDomain':WIDGET_DOMAIN,'openai/widgetCSP':{connect_domains:[],resource_domains:[WIDGET_DOMAIN]},'openai/widgetPrefersBorder':true,'openai/widgetDescription':'Interactive sandbox product catalog, cart controls and simulated order checkout.'};
+// ChatGPT derives the widget sandbox from the exact configured MCP URL. The
+// resource still needs the app domain, but it must be the live MCP origin, not
+// a stale hardcoded ChatGPT Site hostname.
+const widgetMeta=(origin)=>({ui:{prefersBorder:true,domain:origin,csp:{connectDomains:[],resourceDomains:[]}},'openai/widgetDomain':origin,'openai/widgetPrefersBorder':true,'openai/widgetDescription':'Interactive sandbox product catalog, cart controls and simulated order checkout.'});
 const TEST_URI='ui://widget/commerce-render-check-v3.html', V2_TEST_URI='ui://widget/commerce-render-check-v2.html', OLD_TEST_URI='ui://widget/commerce-render-check-v1.html', COMPAT_URI='ui://widget/commerce-legacy-v1.html';
 const TEST_HTML='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demo Commerce HTML-only test</title></head><body><main><header><h2>🛍️ Demo Commerce</h2><p><strong>HTML-ONLY RENDER TEST • V12</strong></p></header><hr><article><h3>💧 Hydration Water Bottle</h3><p>Reusable bottle · Lifestyle</p><p><strong>₹599</strong></p><button type="button">Add to Cart (visual test)</button><details><summary>See product details</summary><p>Native HTML interaction works. No actual cart action will occur.</p></details></article><hr><p><small>Diagnostic only. No JavaScript, CSS, network assets or real transaction.</small></p></main></body></html>';
-const TEST_META={ui:{domain:WIDGET_DOMAIN,prefersBorder:true,csp:{connectDomains:[],resourceDomains:[]}},'openai/widgetDomain':WIDGET_DOMAIN,'openai/widgetPrefersBorder':true,'openai/widgetCSP':{connect_domains:[],resource_domains:[]}};
-const WIDGET_RESOURCE = {uri:WIDGET_URI,name:'Demo Commerce shopping',description:'Inline shopping cards, recommendations, cart and test order controls.',mimeType:WIDGET_MIME,_meta:WIDGET_META};
-const SDK_RESOURCE={uri:SDK_URI,name:'Official MCP Apps SDK test',description:'Self-contained SDK handshake and read-only catalog button.',mimeType:WIDGET_MIME,_meta:TEST_META};
-const TEST_RESOURCE={uri:TEST_URI,name:'Widget rendering test',description:'Simple HTML-only product card with no scripts, CSS or dependencies.',mimeType:WIDGET_MIME,_meta:TEST_META};
-const COMPAT_RESOURCE={uri:COMPAT_URI,name:'Legacy shopping widget',description:'Shopping cards in older ChatGPT UI format.',mimeType:'text/html+skybridge',_meta:WIDGET_META};
+const testMeta=(origin)=>({ui:{prefersBorder:true,domain:origin,csp:{connectDomains:[],resourceDomains:[]}},'openai/widgetDomain':origin,'openai/widgetPrefersBorder':true,'openai/widgetCSP':{connect_domains:[],resource_domains:[]}});
+const WIDGET_RESOURCE = {uri:WIDGET_URI,name:'Demo Commerce shopping',description:'Inline shopping cards, recommendations, cart and test order controls.',mimeType:WIDGET_MIME};
+const SDK_RESOURCE={uri:SDK_URI,name:'Official MCP Apps SDK test',description:'Self-contained SDK handshake and read-only catalog button.',mimeType:WIDGET_MIME};
+const TEST_RESOURCE={uri:TEST_URI,name:'Widget rendering test',description:'Simple HTML-only product card with no scripts, CSS or dependencies.',mimeType:WIDGET_MIME};
+const COMPAT_RESOURCE={uri:COMPAT_URI,name:'Legacy shopping widget',description:'Shopping cards in older ChatGPT UI format.',mimeType:'text/html+skybridge'};
 const UI_TOOLS = new Set(['search_products']);
 const productMap = new Map(PRODUCTS.map(p=>[p.id,p]));
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -232,7 +232,7 @@ case 'notifications/initialized':return new Response(null,{status:204});
 case 'ping':return ok({});
 case 'tools/list':return ok({tools});
 case 'resources/list':return ok({resources:[WIDGET_RESOURCE,TEST_RESOURCE,COMPAT_RESOURCE,SDK_RESOURCE]});
-case 'resources/read':if(body.params?.uri===SDK_URI)return ok({contents:[{uri:SDK_URI,mimeType:WIDGET_MIME,text:SDK_HTML,_meta:TEST_META}]});if([TEST_URI,V2_TEST_URI,OLD_TEST_URI].includes(body.params?.uri))return ok({contents:[{uri:body.params.uri,mimeType:WIDGET_MIME,text:TEST_HTML,_meta:TEST_META}]});if(body.params?.uri===COMPAT_URI)return ok({contents:[{uri:COMPAT_URI,mimeType:'text/html+skybridge',text:WIDGET_HTML,_meta:WIDGET_META}]});return [WIDGET_URI,V13_WIDGET_URI,V11_WIDGET_URI,V10_WIDGET_URI,V9_WIDGET_URI,V8_WIDGET_URI,V7_WIDGET_URI,V6_WIDGET_URI,LEGACY_WIDGET_URI,PREVIOUS_WIDGET_URI].includes(body.params?.uri)?ok({contents:[{uri:body.params.uri,mimeType:WIDGET_MIME,text:body.params.uri===WIDGET_URI?WIDGET_HTML:EXTERNAL_WIDGET_HTML,_meta:WIDGET_META}]}):fail(-32602,'Unknown resource');
+case 'resources/read':if(body.params?.uri===SDK_URI)return ok({contents:[{uri:SDK_URI,mimeType:WIDGET_MIME,text:SDK_HTML,_meta:testMeta(base)}]});if([TEST_URI,V2_TEST_URI,OLD_TEST_URI].includes(body.params?.uri))return ok({contents:[{uri:body.params.uri,mimeType:WIDGET_MIME,text:TEST_HTML,_meta:testMeta(base)}]});if(body.params?.uri===COMPAT_URI)return ok({contents:[{uri:COMPAT_URI,mimeType:'text/html+skybridge',text:WIDGET_HTML,_meta:widgetMeta(base)}]});return [WIDGET_URI,V13_WIDGET_URI,V11_WIDGET_URI,V10_WIDGET_URI,V9_WIDGET_URI,V8_WIDGET_URI,V7_WIDGET_URI,V6_WIDGET_URI,LEGACY_WIDGET_URI,PREVIOUS_WIDGET_URI].includes(body.params?.uri)?ok({contents:[{uri:body.params.uri,mimeType:WIDGET_MIME,text:body.params.uri===WIDGET_URI?WIDGET_HTML:EXTERNAL_WIDGET_HTML,_meta:widgetMeta(base)}]}):fail(-32602,'Unknown resource');
 case 'tools/call':try{return ok(toolContent(await dispatch(body.params?.name,body.params?.arguments||{},env.DB,base)))}catch(e){return ok(toolContent({error:e.status?e.message:'Demo backend request failed'},true))}
 default:return fail(-32601,'Method not found')
 }}
